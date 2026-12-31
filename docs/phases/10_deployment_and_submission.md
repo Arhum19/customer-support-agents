@@ -17,11 +17,14 @@ On every push, GitHub Actions builds the image, runs all tests and checks the se
 
 | Task | Needs |
 |---|---|
-| Full eval with real Gemini, then fixes | Gemini key |
-| Implementation and testing report | Eval results |
-| Screenshots of real AI answers | Gemini key |
+| Final run of the main exam | Free calls of a new day |
+| Implementation and testing report | Final exam scores |
 | Video, 3 to 5 minutes | A working demo |
 | Online hosting (optional) | A hosting account; use paid Gemini or fictional data only |
+
+## Before a demo
+- Keep 20 to 30 seconds between messages. One message uses about 4 calls, and the free plan limits calls per minute.
+- The daily limit starts again at midnight Pacific time, 1 pm in Pakistan (noon in summer).
 
 ## Video plan
 1. The architecture diagram: what the system does (30 seconds)

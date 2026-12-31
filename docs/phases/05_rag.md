@@ -7,18 +7,18 @@ RAG means Retrieval-Augmented Generation: first find the right text, then write 
 1. **Split:** each policy section is one piece.
 2. **Embed:** a small model, all-MiniLM-L6-v2, turns each piece into numbers that represent its meaning. It runs inside Docker, free of charge.
 3. **Store:** ChromaDB keeps these numbers.
-4. **Search:** the question is turned into numbers too, and the 4 closest sections are returned. Sections with a similarity below 0.30 are dropped.
+4. **Search:** the customer's own words and the orchestrator's English search phrase are both turned into numbers, and the 5 closest sections are returned. Sections with a similarity below 0.20 are dropped.
 5. **Answer:** the reply agent may use only those sections and must name them.
 
-## Result so far
-With the customers' own words, search found the right section for 18 of 20 questions (90%). The two misses:
+## How search was improved
 
-| Question | Likely reason |
+| Version | Found the right section |
 |---|---|
-| "My kettle arrived broken. What should I do?" | No policy section uses similar words, so all scores were below 0.30 |
-| "Kya main size change karwa sakta hun?" | The search model mainly understands English |
+| Customer's words only, limit 0.30 | 18 of 20 |
+| Customer's words only, limit 0.20 | 19 of 20 |
+| Full system, with the English search phrase | 20 of 20 |
 
-In the full system, the orchestrator first rewrites each question as a short English search phrase. This should help both, but it is not tested yet.
+The first limit was too strict. "My kettle arrived broken" matched the right section with 0.29 and was dropped, while unrelated text such as "cricket world cup winner" scored 0.16 or less. A limit of 0.20 separates the two. The last miss was a question in Roman Urdu, which the English search phrase solves.
 
 ## Check it
 `docker compose run --rm tools python -m evals.run_evals --retrieval`

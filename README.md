@@ -65,8 +65,11 @@ After a handoff the AI stays silent in that conversation. The support desk shows
 | Task | Command |
 |---|---|
 | Full exam (about 180 Gemini calls; continues where it stopped) | `docker compose run --rm tools python -m evals.run_evals` |
+| Second exam, never used for tuning (about 60 calls) | `docker compose run --rm tools python -m evals.run_evals --fresh` |
 | Search only (free) | `docker compose run --rm tools python -m evals.run_evals --retrieval` |
 | Tests (free, no key) | `docker compose run --rm tools python -m pytest` |
+
+Scores and lessons: [phase 9](docs/phases/09_evals_and_monitoring.md). Every answer: `evals/results`.
 
 ## Security
 
