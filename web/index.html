@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopNest</title>
+  <link rel="icon" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/chat.js"></script>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <nav class="top glass" aria-label="Store">
+    <span class="brand">Shop<b>Nest</b></span>
+    <label class="account"><span>Demo account</span><select id="account" class="field"></select></label>
+  </nav>
+
+  <main class="shop">
+    <section class="hero">
+      <h1>Good things for a calmer home</h1>
+      <p>Free delivery above Rs. 3,000, returns within 14 days, and help that answers straight away.</p>
+      <button class="btn main" id="ask" type="button"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#chat"/></svg>Ask us anything</button>
+    </section>
+    <section class="goods" aria-label="Products">
+      <article class="good glass"><div class="pic"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#headphones"/></svg></div><h3>Wireless headphones</h3><span>Rs. 5,400</span></article>
+      <article class="good glass"><div class="pic"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#kettle"/></svg></div><h3>Electric kettle</h3><span>Rs. 3,900</span></article>
+      <article class="good glass"><div class="pic"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#shoe"/></svg></div><h3>Running shoes</h3><span>Rs. 7,800</span></article>
+      <article class="good glass"><div class="pic"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#shirt"/></svg></div><h3>Cotton kurta</h3><span>Rs. 2,200</span></article>
+    </section>
+    <p class="note">ShopNest is a fictional store made for a university project. Please do not enter real personal details.</p>
+  </main>
+
+  <button class="launcher" id="launcher" type="button" aria-label="Open support chat" aria-expanded="false" aria-controls="chat">
+    <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#chat"/></svg>
+    <span class="badge" id="badge" hidden></span>
+  </button>
+
+  <section class="chat glass" id="chat" role="dialog" aria-labelledby="chat-title" hidden>
+    <header>
+      <div class="face" id="face"></div>
+      <div class="who"><h2 id="chat-title">ShopNest support</h2><p><span class="dot" id="dot"></span><span id="status" role="status"></span></p></div>
+      <button class="round" id="restart" type="button" aria-label="Start a new chat" title="Start a new chat"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#new"/></svg></button>
+      <button class="round" id="hide" type="button" aria-label="Close chat" title="Close chat"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#close"/></svg></button>
+    </header>
+    <div class="log" id="log" role="log" aria-label="Messages" tabindex="0"></div>
+    <div class="chips" id="chips"></div>
+    <form class="foot" id="form">
+      <p class="error" id="error" role="alert" hidden></p>
+      <div class="write">
+        <textarea class="field" id="text" rows="1" maxlength="1000" placeholder="Write a message" aria-label="Write a message"></textarea>
+        <button class="btn main" type="submit" id="send" aria-label="Send"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#send"/></svg></button>
+      </div>
+      <div class="under"><span id="hint">Answers come from an AI first.</span>
+        <button class="btn small" type="button" id="human"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#person"/></svg>Talk to a person</button></div>
+    </form>
+  </section>
+</body>
+</html>

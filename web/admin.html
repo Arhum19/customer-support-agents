@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopNest support desk</title>
+  <link rel="icon" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/admin.js"></script>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <main class="gate" id="gate" hidden>
+    <form class="glass" id="login">
+      <h1>Support desk</h1>
+      <label>Staff password<input class="field" id="password" type="password" autocomplete="current-password" required></label>
+      <p class="error" id="login-error" role="alert" hidden></p>
+      <button class="btn main" type="submit">Sign in</button>
+    </form>
+  </main>
+
+  <main class="desk" id="desk" hidden>
+    <header class="bar glass">
+      <span class="brand">Shop<b>Nest</b> support desk</span>
+      <div class="stats" id="stats"></div>
+      <button class="btn small" id="logout" type="button"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#out"/></svg>Sign out</button>
+    </header>
+
+    <section class="pane glass list-pane" aria-label="All chats">
+      <div class="tools">
+        <div class="search"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#search"/></svg><input class="field" id="search" type="search" placeholder="Search chats" aria-label="Search chats"></div>
+        <div class="tabs" id="tabs"></div>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+
+    <section class="pane glass chat-pane" aria-label="Selected chat">
+      <p class="empty" id="nothing">Choose a chat to read it. Chats that need a person are at the top.</p>
+      <div class="head" id="head" hidden>
+        <button class="round only-small" id="back" type="button" aria-label="Back to all chats"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#back"/></svg></button>
+        <div class="who"><h2 id="name"></h2><p id="about"></p></div>
+        <button class="btn small main" id="takeover" type="button">Take over</button>
+        <button class="btn small" id="close" type="button">Close chat</button>
+      </div>
+      <div class="log" id="log" role="log" aria-label="Messages" tabindex="0" hidden></div>
+      <form class="foot" id="form" hidden>
+        <p class="error" id="error" role="alert" hidden></p>
+        <div class="write">
+          <textarea class="field" id="text" rows="2" maxlength="1000" aria-label="Reply to the customer"></textarea>
+          <button class="btn main" type="submit" id="send" aria-label="Send reply"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#send"/></svg></button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="pane glass info-pane" aria-label="Details"><div class="info" id="info"></div></aside>
+  </main>
+</body>
+</html>
