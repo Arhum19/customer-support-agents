@@ -1,0 +1,33 @@
+name: customer-support-agents
+
+services:
+  api:
+    build: .
+    image: support-agents:dev
+    env_file: .env
+    ports: ["127.0.0.1:8511:8000"]
+    volumes:
+      - ./logs:/app/logs
+      - ./storage:/app/storage
+      - ./config:/app/config:ro
+      - ./data:/app/data:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mlflow:
+    image: support-agents:dev
+    command: mlflow server --backend-store-uri sqlite:///mlflow.db --host 0.0.0.0 --port 5000 --workers 1
+    ports: ["127.0.0.1:5010:5000"]
+    volumes: [".:/app"]
+    depends_on:
+      api: {condition: service_healthy}
+
+  # Not started by "up". Use: docker compose run --rm tools python -m pytest
+  tools:
+    image: support-agents:dev
+    profiles: [tools]
+    env_file: .env
+    volumes: [".:/app"]

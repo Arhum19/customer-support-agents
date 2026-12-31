@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image
+        run: docker build -t support-agents:ci .
+      - name: Run tests (no API key needed)
+        run: docker run --rm support-agents:ci python -m pytest -q
+      - name: Check that search still finds the right policies
+        run: docker run --rm support-agents:ci python -m evals.run_evals --retrieval
