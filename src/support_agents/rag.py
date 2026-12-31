@@ -42,11 +42,12 @@ class KnowledgeBase:
             items = list(self.sections.values())
             self.collection.upsert(ids=[s.id for s in items], documents=[f"{s.title}\n{s.text}" for s in items])
 
-    def search(self, query: str) -> list[Section]:
-        found = self.collection.query(query_texts=[query], n_results=self.top_k)
-        results = []
-        for section_id, distance in zip(found["ids"][0], found["distances"][0]):
-            similarity = round(1 - distance, 3)
-            if similarity >= self.min_similarity:
-                results.append(Section(**{**asdict(self.sections[section_id]), "similarity": similarity}))
-        return results
+    def search(self, *queries: str) -> list[Section]:
+        """Search with every phrase given and keep each section's best score."""
+        found = self.collection.query(query_texts=[q for q in queries if q.strip()], n_results=self.top_k)
+        best: dict[str, float] = {}
+        for ids, distances in zip(found["ids"], found["distances"]):
+            for section_id, distance in zip(ids, distances):
+                best[section_id] = max(best.get(section_id, 0), round(1 - distance, 3))
+        ranked = sorted(best.items(), key=lambda item: -item[1])[:self.top_k]
+        return [Section(**{**asdict(self.sections[i]), "similarity": s}) for i, s in ranked if s >= self.min_similarity]

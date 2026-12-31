@@ -91,7 +91,7 @@ class SupportGraph:
         return {"emotion": emotion, **self._score({**state, "emotion": emotion})}
 
     def _knowledge(self, state):
-        return {"sections": self.knowledge.search(state["plan"].search_query or state["message"])}
+        return {"sections": self.knowledge.search(state["plan"].search_query, state["message"])}
 
     def _orders(self, state):
         return {"orders": self.order_tool.for_customer(state["customer_id"])}

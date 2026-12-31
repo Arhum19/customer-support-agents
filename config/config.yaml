@@ -2,16 +2,17 @@
 store_name: ShopNest
 
 llm:
-  model: gemini-3.5-flash-lite   # has a free tier
+  model: gemini-3.5-flash-lite   # free plan: 500 calls a day, about 125 messages
+  backup_model: gemini-3.1-flash-lite   # used only when the free calls of the first model are used up for the day
   temperature: 0.2
   max_output_tokens: 2048
   timeout_seconds: 30
-  max_retries: 2                 # only for "too many requests" and server errors
+  max_retries: 3                 # only for "too many requests" and server errors
   max_calls_per_day: 400         # our own safety limit; Google has its own as well
 
 rag:
-  top_k: 4
-  min_similarity: 0.30           # below this, a section is treated as unrelated
+  top_k: 5
+  min_similarity: 0.20           # below this, a section is unrelated (unrelated text scored 0.16 or less)
 
 risk:                            # points added to the risk score (0 to 100)
   handoff_at: 60                 # this score or more: a person takes over
