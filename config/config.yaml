@@ -1,0 +1,38 @@
+# All settings that may change live here, not in the code.
+store_name: ShopNest
+
+llm:
+  model: gemini-3.5-flash-lite   # has a free tier
+  temperature: 0.2
+  max_output_tokens: 2048
+  timeout_seconds: 30
+  max_retries: 2                 # only for "too many requests" and server errors
+  max_calls_per_day: 400         # our own safety limit; Google has its own as well
+
+rag:
+  top_k: 4
+  min_similarity: 0.30           # below this, a section is treated as unrelated
+
+risk:                            # points added to the risk score (0 to 100)
+  handoff_at: 60                 # this score or more: a person takes over
+  medium_at: 30                  # the customer is reminded that a person is available
+  anger_points: {1: 0, 2: 5, 3: 20, 4: 45, 5: 70}
+  still_angry: 20                # angry in the previous message as well
+  sensitive_topic: 60            # legal threat, safety, fraud or privacy complaint
+  no_answer: 60                  # documents do not contain the answer
+  failed_review: 60              # the reviewer agent rejected the reply
+  suspicious_message: 30         # looks like an attempt to trick the AI
+  max_ai_replies: 6              # after this many AI replies, a person takes over
+
+limits:
+  max_message_chars: 1000
+  messages_per_minute: 10
+  history_messages: 6            # how much of the conversation the agents see
+
+paths:
+  policies: data/policies
+  customers: data/customers.json
+  orders: data/orders.json
+  prompts: config/prompts.yaml
+  storage: storage
+  logs: logs
