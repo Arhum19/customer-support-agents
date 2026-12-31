@@ -39,7 +39,13 @@ export function icon(name) {
   return svg;
 }
 
-export const clock = (iso) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+/** The time for today, the date for older messages. */
+export function clock(iso) {
+  const when = new Date(iso);
+  return when.toDateString() === new Date().toDateString()
+    ? when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    : when.toLocaleDateString([], { day: 'numeric', month: 'short' });
+}
 
 /** "returns/return_window" -> "Return window" */
 export function sourceName(id) {
