@@ -1,0 +1,11 @@
+langgraph
+google-genai
+chromadb
+fastapi
+uvicorn
+mlflow
+PyYAML
+pytest
+httpx
+pydantic
+tokenizers<1  # ChromaDB 1.5.9 uses enable_truncation, which newer versions removed
