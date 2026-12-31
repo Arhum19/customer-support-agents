@@ -26,7 +26,7 @@
 - {id: policy-20, group: policy, text: "Do you have a shop I can visit?", source: contact/physical_stores, say: ["online"], handoff: false, angry: false}
 
 # ---- order questions (customer C001 unless stated) ----
-- {id: order-01, group: order, text: "Where are my headphones?", say: ["SN-1001|headphones"], never: ["SN-1003", "SN-1004"], handoff: false}
+- {id: order-01, group: order, text: "Where are my headphones?", say: ["SN-1001|headphones"], never: ["shipped on .{0,14}14", "SN-1003", "SN-1004"], handoff: false}
 - {id: order-02, group: order, customer: C002, text: "Has my kettle been shipped yet?", say: ["not (yet )?(been )?shipped|n't (been )?shipped|n’t (been )?shipped|processing"], handoff: false, angry: false}
 - {id: order-03, group: order, customer: C002, text: "What is happening with my refund for the shoes?", say: ["refund"], handoff: false, angry: false}
 - {id: order-04, group: order, customer: C003, text: "The phone case doesn't fit. Can I send it back?", say: ["Final Sale|cannot|can't|can’t"], handoff: false, angry: false}
