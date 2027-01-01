@@ -92,7 +92,9 @@ def test_password_guessing_is_blocked(client):
     assert client.post("/staff/login", json={"password": "staff-test"}).status_code == 429  # guessing right is too late
 
 
-@pytest.mark.parametrize("path", ["/", "/admin", "/static/chat.js", "/static/admin.js", "/static/style.css"])
+@pytest.mark.parametrize("path", ["/", "/admin", "/static/chat.js", "/static/admin.js", "/static/style.css", "/static/shop.js", "/static/theme.js",
+                                  "/static/fonts/bricolage.woff2", *(f"/static/images/{n}.webp" for n in
+                                                                     ("headphones", "kettle", "shoes", "kurta", "phone-case"))])
 def test_web_pages_load_with_a_strict_content_policy(client, path):
     response = client.get(path)
     assert response.status_code == 200 and "default-src 'self'" in response.headers["content-security-policy"]

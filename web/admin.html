@@ -6,6 +6,7 @@
   <title>ShopNest support desk</title>
   <link rel="icon" href="/static/favicon.svg">
   <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/theme.js"></script>
   <script type="module" src="/static/admin.js"></script>
 </head>
 <body>
@@ -13,7 +14,7 @@
 
   <main class="gate" id="gate" hidden>
     <form class="glass" id="login">
-      <h1>Support desk</h1>
+      <h1><span class="wave" aria-hidden="true">👋</span> Welcome back</h1>
       <label>Staff password<input class="field" id="password" type="password" autocomplete="current-password" required></label>
       <p class="error" id="login-error" role="alert" hidden></p>
       <button class="btn main" type="submit">Sign in</button>
@@ -23,14 +24,14 @@
   <main class="desk" id="desk" hidden>
     <header class="bar glass">
       <span class="brand">Shop<b>Nest</b> support desk</span>
-      <div class="stats" id="stats"></div>
+      <div class="stats" id="stats" role="group" aria-label="Filter chats"></div>
+      <button class="theme" id="theme" type="button" role="switch" aria-label="Dark mode"></button>
       <button class="btn small" id="logout" type="button"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#out"/></svg>Sign out</button>
     </header>
 
     <section class="pane glass list-pane" aria-label="All chats">
       <div class="tools">
         <div class="search"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#search"/></svg><input class="field" id="search" type="search" placeholder="Search chats" aria-label="Search chats"></div>
-        <div class="tabs" id="tabs"></div>
       </div>
       <div class="list" id="list"></div>
     </section>
@@ -42,10 +43,12 @@
         <div class="who"><h2 id="name"></h2><p id="about"></p></div>
         <button class="btn small main" id="takeover" type="button">Take over</button>
         <button class="btn small" id="close" type="button">Close chat</button>
+        <button class="round only-narrow" id="details" type="button" aria-label="Show risk and orders" title="Risk and orders" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#info"/></svg></button>
       </div>
       <div class="log" id="log" role="log" aria-label="Messages" tabindex="0" hidden></div>
       <form class="foot" id="form" hidden>
         <p class="error" id="error" role="alert" hidden></p>
+        <div class="quick" id="quick"></div>
         <div class="write">
           <textarea class="field" id="text" rows="2" maxlength="1000" aria-label="Reply to the customer"></textarea>
           <button class="btn main" type="submit" id="send" aria-label="Send reply"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#send"/></svg></button>

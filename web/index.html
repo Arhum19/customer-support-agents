@@ -4,35 +4,64 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ShopNest</title>
+  <meta name="description" content="A fictional online store with multi-agent customer support.">
   <link rel="icon" href="/static/favicon.svg">
+  <link rel="preload" href="/static/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/theme.js"></script>
+  <script type="module" src="/static/shop.js"></script>
   <script type="module" src="/static/chat.js"></script>
 </head>
 <body>
   <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <nav class="top glass" aria-label="Store">
+  <nav class="top glass wrap" aria-label="Store">
     <span class="brand">Shop<b>Nest</b></span>
-    <label class="account"><span>Demo account</span><select id="account" class="field"></select></label>
+    <label class="account"><span>Demo account</span><select id="account" class="field" aria-label="Demo account"></select></label>
+    <button class="theme" id="theme" type="button" role="switch" aria-label="Dark mode"></button>
   </nav>
 
-  <main class="shop">
+  <main class="wrap">
     <section class="hero">
-      <h1>Good things for a calmer home</h1>
-      <p>Free delivery above Rs. 3,000, returns within 14 days, and help that answers straight away.</p>
-      <button class="btn main" id="ask" type="button"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#chat"/></svg>Ask us anything</button>
+      <div>
+        <h1>Good things for a calmer home</h1>
+        <p>Free delivery above Rs. 3,000, returns within 14 days, and support that knows when you need a real person.</p>
+        <div class="btns">
+          <button class="btn main" id="ask" type="button"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#chat"/></svg>Ask us anything</button>
+          <a class="btn" id="browse" href="#products">See products</a>
+        </div>
+      </div>
+      <figure class="demo glass" id="demo" aria-label="Example chat">
+        <header><span class="face" aria-hidden="true"><svg class="icon"><use href="/static/icons.svg#spark"/></svg></span>
+          <div><strong>Example chat</strong><p id="demo-status"></p></div><span id="demo-risk"></span></header>
+        <div class="log" id="demo-log"></div>
+      </figure>
     </section>
-    <section class="goods" aria-label="Products">
-      <article class="good glass"><div class="pic"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#headphones"/></svg></div><h3>Wireless headphones</h3><span>Rs. 5,400</span></article>
-      <article class="good glass"><div class="pic"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#kettle"/></svg></div><h3>Electric kettle</h3><span>Rs. 3,900</span></article>
-      <article class="good glass"><div class="pic"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#shoe"/></svg></div><h3>Running shoes</h3><span>Rs. 7,800</span></article>
-      <article class="good glass"><div class="pic"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#shirt"/></svg></div><h3>Cotton kurta</h3><span>Rs. 2,200</span></article>
+
+    <section class="block" id="products">
+      <header><h2>From the store</h2><div class="segments" id="kinds" role="group" aria-label="Filter products"></div></header>
+      <div class="goods" id="goods"></div>
     </section>
-    <p class="note">ShopNest is a fictional store made for a university project. Please do not enter real personal details.</p>
+
+    <section class="block">
+      <header><h2>Help that knows its limits</h2></header>
+      <div class="promises">
+        <article class="promise glass"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#spark"/></svg><h3>Answers in seconds</h3><p>AI agents read your question, check your order and find the right store policy.</p></article>
+        <article class="promise glass"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#shield"/></svg><h3>Checked before you see it</h3><p>A reviewer agent compares every reply with our policies. If the answer is not there, we say so.</p></article>
+        <article class="promise glass warm"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#person"/></svg><h3>A person when it matters</h3><p>Upset, worried or just prefer a human? Someone from the team takes over in the same chat.</p></article>
+      </div>
+    </section>
+
+    <footer class="foot-note"><span>ShopNest is a fictional store made for a university project. Please do not enter real personal details.</span><a href="/admin">Support desk for staff</a></footer>
   </main>
 
+  <div class="teaser glass" id="teaser" hidden>
+    <button type="button" id="teaser-open"><span class="wave" aria-hidden="true">👋</span> Need help with an order?</button>
+    <button class="round" type="button" id="teaser-close" aria-label="Hide this message"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#close"/></svg></button>
+  </div>
+
   <button class="launcher" id="launcher" type="button" aria-label="Open support chat" aria-expanded="false" aria-controls="chat">
-    <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#chat"/></svg>
+    <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#chat"/></svg><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#close"/></svg>
     <span class="badge" id="badge" hidden></span>
   </button>
 
@@ -51,8 +80,8 @@
         <textarea class="field" id="text" rows="1" maxlength="1000" placeholder="Write a message" aria-label="Write a message"></textarea>
         <button class="btn main" type="submit" id="send" aria-label="Send"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#send"/></svg></button>
       </div>
-      <div class="under"><span id="hint">Answers come from an AI first.</span>
-        <button class="btn small" type="button" id="human"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#person"/></svg>Talk to a person</button></div>
+      <div class="under"><span id="hint"></span>
+        <button class="btn tiny" type="button" id="human"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#person"/></svg>Talk to a person</button></div>
     </form>
   </section>
 </body>

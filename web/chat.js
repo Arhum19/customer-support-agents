@@ -1,5 +1,5 @@
 // The customer's chat on the store page.
-import { api, drawMessages, el, icon } from './common.js';
+import { api, drawMessages, el, icon, typingNode } from './common.js';
 
 const $ = (id) => document.getElementById(id);
 const START = ['Where is my order?', 'How do I return something?', 'How long does delivery take?'];
@@ -9,7 +9,7 @@ const STATUS = {
   human: 'You are talking to a person',
   closed: 'This chat is closed',
 };
-const greeting = { sender: 'ai', text: 'Hi! Ask me about delivery, returns, payments or your orders. You can switch to a person at any time.', details: {}, created_at: new Date().toISOString() };
+const greeting = { sender: 'ai', text: 'Hi 👋 Ask me about delivery, returns, payments or your orders. You can switch to a person at any time.', details: {}, created_at: new Date().toISOString() };
 
 // The browser tab remembers the chat, so a page reload does not lose it.
 const saved = JSON.parse(sessionStorage.getItem('chat') ?? '{}');
@@ -25,8 +25,7 @@ function draw() {
   const status = conversation?.status ?? 'ai';
   const messages = [greeting, ...(conversation?.messages ?? [])];
   if (waitingFor) messages.push(waitingFor);
-  const typing = waitingFor && status === 'ai'
-    ? [el('div', { class: 'msg' }, el('div', { class: 'bubble typing', role: 'status', 'aria-label': 'The assistant is typing' }, el('i'), el('i'), el('i')))] : [];
+  const typing = waitingFor && status === 'ai' ? [typingNode()] : [];
   drawMessages($('log'), messages, 'customer', typing);
 
   const person = status === 'human' || status === 'waiting';
@@ -45,7 +44,7 @@ function draw() {
   if (isOpen()) seen = answers;
   $('badge').hidden = answers <= seen;
   $('badge').textContent = answers - seen;
-  $('launcher').setAttribute('aria-label', answers > seen ? `Open support chat, ${answers - seen} new` : 'Open support chat');
+  $('launcher').setAttribute('aria-label', isOpen() ? 'Close support chat' : answers > seen ? `Open support chat, ${answers - seen} new` : 'Open support chat');
 }
 
 function problem(error) {
@@ -111,7 +110,13 @@ async function refresh() {
   }
 }
 
+function hideTeaser() {
+  $('teaser').hidden = true;
+  sessionStorage.setItem('teaser', 'seen');
+}
+
 function toggle(open) {
+  hideTeaser();
   $('chat').hidden = !open;
   $('launcher').setAttribute('aria-expanded', open);
   draw();
@@ -126,6 +131,16 @@ function grow() {
 $('launcher').onclick = () => toggle(!isOpen());
 $('ask').onclick = () => toggle(true);
 $('hide').onclick = () => toggle(false);
+$('teaser-open').onclick = () => toggle(true);
+$('teaser-close').onclick = hideTeaser;
+// "Ask about this" on a product starts the message; the customer finishes it.
+document.addEventListener('open-chat', (event) => {
+  toggle(true);
+  if ($('text').disabled) reset();
+  $('text').value = event.detail;
+  grow();
+  $('text').setSelectionRange(event.detail.length, event.detail.length);
+});
 $('restart').onclick = () => { if (!waitingFor) { reset(); $('text').focus(); } };
 $('form').onsubmit = (event) => { event.preventDefault(); send($('text').value); };
 $('text').oninput = grow;
@@ -139,7 +154,7 @@ $('human').onclick = async () => {
   draw();
 };
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && isOpen()) toggle(false); });
-$('chips').append(...START.map((text) => el('button', { class: 'btn small', type: 'button', onclick: () => send(text) }, text)));
+$('chips').append(...START.map((text) => el('button', { class: 'btn tiny', type: 'button', onclick: () => send(text) }, text)));
 $('account').onchange = () => { customer = $('account').value; token = null; reset(); };
 
 try {
@@ -151,3 +166,4 @@ try {
 draw();
 await refresh();
 setInterval(refresh, 3000);
+setTimeout(() => { if (!isOpen() && !sessionStorage.getItem('teaser')) $('teaser').hidden = false; }, 2500);
