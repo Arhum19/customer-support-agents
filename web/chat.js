@@ -1,5 +1,5 @@
 // The customer's chat on the store page.
-import { api, drawMessages, el, icon, typingNode } from './common.js';
+import { api, drawMessages, el, icon, messageNode, typingNode } from './common.js';
 
 const $ = (id) => document.getElementById(id);
 const START = ['Where is my order?', 'How do I return something?', 'How long does delivery take?'];
@@ -17,6 +17,12 @@ let { customer, token, id } = saved;
 let conversation = null;
 let waitingFor = null; // the message being sent, shown at once
 let seen = 0;
+let queue = []; // messages written while an earlier one is still being answered
+let turn = 0; // goes up when the chat changes, so a late answer to an old chat is ignored
+const MAX_QUEUE = 5;
+
+const written = () => (conversation?.messages ?? []).filter((m) => m.sender === 'customer').length;
+const newMessage = (text) => ({ sender: 'customer', text, details: {}, created_at: new Date().toISOString() });
 
 function remember() { sessionStorage.setItem('chat', JSON.stringify({ customer, token, id })); }
 function isOpen() { return !$('chat').hidden; }
@@ -24,9 +30,15 @@ function isOpen() { return !$('chat').hidden; }
 function draw() {
   const status = conversation?.status ?? 'ai';
   const messages = [greeting, ...(conversation?.messages ?? [])];
-  if (waitingFor) messages.push(waitingFor);
-  const typing = waitingFor && status === 'ai' ? [typingNode()] : [];
-  drawMessages($('log'), messages, 'customer', typing);
+  if (waitingFor && written() <= waitingFor.before) messages.push(waitingFor);
+  const after = waitingFor && status === 'ai' ? [typingNode()] : [];
+  queue.forEach((message, i) => {
+    const node = messageNode(message, 'customer');
+    node.classList.add('queued');
+    node.querySelector('.meta').textContent = i ? `Waiting, number ${i + 1} in line` : 'Waiting, next in line';
+    after.push(node);
+  });
+  drawMessages($('log'), messages, 'customer', after);
 
   const person = status === 'human' || status === 'waiting';
   $('status').textContent = STATUS[status];
@@ -35,9 +47,9 @@ function draw() {
   $('face').replaceChildren(icon(person ? 'person' : 'spark'));
   $('human').hidden = status !== 'ai';
   $('human').classList.toggle('offer', conversation?.messages.at(-1)?.details.risk_level === 'medium');
-  $('hint').textContent = { ai: 'Answers come from an AI first.', closed: 'Start a new chat with the + button.' }[status] ?? 'The AI no longer replies in this chat.';
+  $('hint').textContent = queue.length ? 'Your messages are answered one at a time.' : { ai: 'Answers come from an AI first.', closed: 'Start a new chat with the + button.' }[status] ?? 'The AI no longer replies in this chat.';
   $('text').disabled = status === 'closed';
-  $('send').disabled = status === 'closed' || Boolean(waitingFor);
+  $('send').disabled = status === 'closed';
   $('chips').hidden = Boolean(conversation?.messages.length || waitingFor);
 
   const answers = (conversation?.messages ?? []).filter((m) => m.sender !== 'customer').length;
@@ -54,6 +66,8 @@ function problem(error) {
 
 function reset() {
   id = conversation = waitingFor = null;
+  queue = [];
+  turn += 1;
   seen = 0;
   remember();
   problem(null);
@@ -81,22 +95,42 @@ async function request(method, path, body, retry = true) {
 
 async function send(text) {
   text = text.trim();
-  if (!text || waitingFor) return;
-  waitingFor = { sender: 'customer', text, details: {}, created_at: new Date().toISOString() };
+  if (!text) return;
+  if (waitingFor && queue.length >= MAX_QUEUE) {
+    problem(new Error('Please wait for an answer before you write more.'));
+    return;
+  }
   $('text').value = '';
   grow();
   problem(null);
-  draw();
+  queue.push(newMessage(text));
+  if (waitingFor) draw(); else await answerQueue();
   $('log').scrollTop = $('log').scrollHeight;
-  try {
-    conversation = await request('POST', '/messages', { text });
-  } catch (error) {
-    $('text').value = text; // nothing the customer wrote is lost
-    problem(error);
+}
+
+/** Send the waiting messages one by one. The next one goes only after the one before has its answer. */
+async function answerQueue() {
+  const mine = turn;
+  while (queue.length) {
+    waitingFor = { ...queue.shift(), before: written() };
+    draw();
+    $('log').scrollTop = $('log').scrollHeight;
+    try {
+      const latest = await request('POST', '/messages', { text: waitingFor.text });
+      if (mine !== turn) return; // the customer started a new chat meanwhile
+      conversation = latest;
+    } catch (error) {
+      if (mine !== turn) return;
+      // Nothing the customer wrote is lost: everything that was not sent goes back into the box.
+      $('text').value = [waitingFor, ...queue].map((m) => m.text).concat($('text').value || []).join('\n').slice(0, 1000);
+      grow();
+      queue = [];
+      problem(error);
+    }
+    waitingFor = null;
+    draw();
+    $('log').scrollTop = $('log').scrollHeight;
   }
-  waitingFor = null;
-  draw();
-  $('log').scrollTop = $('log').scrollHeight;
 }
 
 async function refresh() {

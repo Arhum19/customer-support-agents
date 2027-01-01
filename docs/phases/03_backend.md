@@ -16,6 +16,17 @@ Staff can also move a chat straight from `ai` to `human` by taking it over.
 
 Once a conversation leaves `ai`, the AI never answers in it again.
 
+## One message at a time
+
+A customer may write several messages while the AI is still working. They wait in line, and each one is sent only after the one before it has its answer.
+
+- **In the chat:** waiting messages have a dashed border and show their place in line. At most 5 can wait.
+- **On the server:** each conversation has a lock, so the order holds even if the same chat is open in two tabs. Other customers are not held up.
+- **When a person takes over:** the waiting messages go to the person, and the AI does not answer them.
+- **If the connection is lost:** unsent messages go back into the text box.
+
+This keeps answers in the right order, lets the AI read its own last answer, and spreads out the calls to Gemini.
+
 ## Main requests
 
 | Request | Who | Purpose |

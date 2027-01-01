@@ -1,7 +1,9 @@
 """What happens when a customer sends a message or asks for a person."""
 import json
 import logging
+import threading
 import time
+from collections import defaultdict
 from logging.handlers import RotatingFileHandler
 
 from . import risk
@@ -45,8 +47,18 @@ class SupportService:
         self.knowledge = KnowledgeBase(paths["policies"], paths["storage"], **cfg["rag"])
         self.graph = SupportGraph(Agents(self.llm, cfg["prompts"]), self.knowledge, OrderTool(paths["orders"]), cfg["risk"])
         self.trace_file = paths["logs"] / "traces.jsonl"
+        self._turns = defaultdict(threading.Lock)  # one lock per conversation
 
     def send(self, conversation: dict, text: str) -> None:
+        """Messages of one conversation take turns: the next one starts when the one before has its answer.
+
+        Other conversations are not held up.
+        """
+        with self._turns[conversation["id"]]:
+            # Read it again: an earlier message may have changed it while this one waited.
+            self._answer(self.store.get(conversation["id"]), text)
+
+    def _answer(self, conversation: dict, text: str) -> None:
         conversation_id = conversation["id"]
         text = mask_private_data(text.strip())
         self.store.add_message(conversation_id, "customer", text)

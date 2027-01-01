@@ -1,5 +1,7 @@
 """When does the AI answer, and when does a person take over?"""
 import json
+import threading
+import time
 
 import pytest
 
@@ -98,3 +100,38 @@ def test_score_is_capped_and_levels_match(cfg):
     value, reasons = risk.score(rs, anger=5, previous_anger=5, sensitive_topic="legal", suspicious=True)
     assert value == 100 and len(reasons) == 4
     assert [risk.level(rs, v) for v in (0, 29, 30, 59, 60)] == ["low", "low", "medium", "medium", "high"]
+
+
+def test_messages_of_one_chat_take_turns_but_other_chats_are_not_held_up(service, llm):
+    """Three messages arrive at the same moment; each gets its answer before the next one starts."""
+    busy, most_busy, original = {}, [], llm.generate
+    first, second = service.store.create("C001"), service.store.create("C002")
+
+    def slow(agent, system, prompt, schema):
+        chat = "two" if "second chat" in prompt else "one"
+        busy[chat] = busy.get(chat, 0) + 1
+        most_busy.append(dict(busy))
+        time.sleep(0.05)
+        busy[chat] -= 1
+        return original(agent, system, prompt, schema)
+
+    llm.generate = slow
+    jobs = [(first, f"question {i}") for i in range(3)] + [(second, "second chat")]
+    threads = [threading.Thread(target=service.send, args=(service.store.get(c), text)) for c, text in jobs]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    senders = [m["sender"] for m in service.store.get(first)["messages"]]
+    assert senders == ["customer", "ai"] * 3
+    assert max(b.get("one", 0) for b in most_busy) == 1
+    assert any(b.get("one") and b.get("two") for b in most_busy)  # the other chat ran at the same time
+
+
+def test_messages_waiting_behind_a_handoff_go_to_the_person(service, llm):
+    chat = service.store.create("C001")
+    before = service.store.get(chat)  # both messages were sent while the chat was still with the AI
+    service.send(before, "human please")
+    service.send(before, "my order is late")
+    assert service.store.get(chat)["messages"][-1]["sender"] == "customer" and llm.calls == []

@@ -147,6 +147,8 @@ section.block { padding-bottom: 96px; scroll-margin-top: 104px; }
 .msg.mine .face { grid-column: 2; grid-row: 1; }
 .msg.mine .bubble { grid-column: 1; grid-row: 1; justify-self: end; border-radius: 16px 16px 4px 16px; background: var(--brand); color: var(--on-brand); border-color: transparent; }
 .msg.mine .meta { grid-column: 1; justify-content: flex-end; }
+.msg.queued .bubble { background: transparent; color: var(--ink); border: 1px dashed var(--brand); }
+.msg.queued .face { opacity: .5; }
 /* on the support desk the AI shares the right side with staff, in a lighter tone */
 .msg.mine.ai .bubble { background: var(--tint); color: var(--ink); border-color: var(--edge); }
 .msg.system { display: block; max-width: 100%; align-self: stretch; text-align: center; }
