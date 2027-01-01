@@ -133,6 +133,12 @@ def read(conversation: Own):
     return for_customer(conversation)
 
 
+@app.get("/conversations/{conversation_id}/progress")
+def progress(conversation: Own, request: Request):
+    """The steps started for the message being answered now. Kept in memory; it costs no LLM call."""
+    return {"steps": list(request.app.state.service.progress.get(conversation["id"], []))}
+
+
 @app.post("/conversations/{conversation_id}/messages")
 def send(body: Text, conversation: Own, request: Request):
     if conversation["status"] == "closed":

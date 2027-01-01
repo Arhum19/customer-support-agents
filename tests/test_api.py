@@ -67,6 +67,22 @@ def test_staff_can_take_over_a_chat_from_the_ai(client, llm):
     assert after["messages"][-1]["sender"] == "customer" and len(llm.calls) == calls  # the AI stayed silent
 
 
+def test_customer_can_follow_the_steps_while_waiting(client, llm, monkeypatch):
+    headers, cid = sign_in(client)
+    other, _ = sign_in(client, "C002")
+    seen, original = [], llm.generate
+
+    def watch(agent, *rest):
+        seen.append(client.get(f"/conversations/{cid}/progress", headers=headers).json()["steps"])
+        assert client.get(f"/conversations/{cid}/progress", headers=other).status_code == 404
+        return original(agent, *rest)
+
+    monkeypatch.setattr(llm, "generate", watch)
+    client.post(f"/conversations/{cid}/messages", headers=headers, json={"text": "Return window?"})
+    assert seen[0] == ["check", "plan"] and seen[-1] == ["check", "plan", "emotion", "knowledge", "reply", "review"]
+    assert client.get(f"/conversations/{cid}/progress", headers=headers).json() == {"steps": []}  # finished
+
+
 def test_customers_cannot_read_each_others_conversations(client):
     _, cid = sign_in(client, "C001")
     other, _ = sign_in(client, "C002")
@@ -92,7 +108,7 @@ def test_password_guessing_is_blocked(client):
     assert client.post("/staff/login", json={"password": "staff-test"}).status_code == 429  # guessing right is too late
 
 
-@pytest.mark.parametrize("path", ["/", "/admin", "/static/chat.js", "/static/admin.js", "/static/style.css", "/static/shop.js", "/static/theme.js",
+@pytest.mark.parametrize("path", ["/", "/admin", "/static/chat.js", "/static/admin.js", "/static/style.css", "/static/shop.js", "/static/thinking.js", "/static/theme.js",
                                   "/static/fonts/bricolage.woff2", *(f"/static/images/{n}.webp" for n in
                                                                      ("headphones", "kettle", "shoes", "kurta", "phone-case"))])
 def test_web_pages_load_with_a_strict_content_policy(client, path):

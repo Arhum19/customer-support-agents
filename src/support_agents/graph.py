@@ -4,6 +4,7 @@ check -> plan -> emotion -> [knowledge] -> [orders] -> reply -> review -> send
    \________\________\___________________________\________\-> handoff (a person takes over)
 """
 import logging
+from collections.abc import Callable
 from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -25,6 +26,7 @@ class State(TypedDict, total=False):
     history: list[dict]
     ai_replies: int
     previous_anger: int
+    on_step: Callable[[str], None]  # told the name of each step as it starts
     # filled in by the steps
     suspicious: bool
     plan: Plan
@@ -64,6 +66,8 @@ class SupportGraph:
         """Record the step, and send the case to a person if the LLM cannot be used."""
         def run(state: State) -> dict:
             steps = [*state.get("steps", []), name]
+            if "on_step" in state:
+                state["on_step"](name)
             try:
                 return {**function(state), "steps": steps}
             except LLMUnavailable as error:

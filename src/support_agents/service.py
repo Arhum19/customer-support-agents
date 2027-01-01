@@ -48,6 +48,7 @@ class SupportService:
         self.graph = SupportGraph(Agents(self.llm, cfg["prompts"]), self.knowledge, OrderTool(paths["orders"]), cfg["risk"])
         self.trace_file = paths["logs"] / "traces.jsonl"
         self._turns = defaultdict(threading.Lock)  # one lock per conversation
+        self.progress: dict[str, list[str]] = {}  # conversation -> steps started for the message being answered
 
     def send(self, conversation: dict, text: str) -> None:
         """Messages of one conversation take turns: the next one starts when the one before has its answer.
@@ -67,11 +68,15 @@ class SupportService:
 
         started = time.perf_counter()
         history = [{"sender": m["sender"], "text": m["text"]} for m in conversation["messages"]]
-        state = self.graph.run(
-            customer_id=conversation["customer_id"], message=text,
-            history=history[-self.cfg["limits"]["history_messages"]:],
-            ai_replies=sum(m["sender"] == "ai" for m in history), previous_anger=conversation["anger"],
-        )
+        steps = self.progress[conversation_id] = []
+        try:
+            state = self.graph.run(
+                customer_id=conversation["customer_id"], message=text, on_step=steps.append,
+                history=history[-self.cfg["limits"]["history_messages"]:],
+                ai_replies=sum(m["sender"] == "ai" for m in history), previous_anger=conversation["anger"],
+            )
+        finally:
+            del self.progress[conversation_id]
         emotion = state.get("emotion")
         facts = {"risk": state["risk"], "reasons": state["reasons"],
                  "anger": emotion.anger if emotion else conversation["anger"],

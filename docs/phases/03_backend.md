@@ -27,6 +27,14 @@ A customer may write several messages while the AI is still working. They wait i
 
 This keeps answers in the right order, lets the AI read its own last answer, and spreads out the calls to Gemini.
 
+## While the customer waits
+
+The chat shows a changing word, such as "Untangling…", and a list of steps below it.
+
+- **The words** are a fixed list in `web/thinking.js`. They only make the wait pleasant.
+- **The steps are real.** LangGraph reports each step as it starts, and the chat asks for the list with `GET /conversations/{id}/progress`. If no orders are needed, that step is not shown.
+- **No LLM calls are used for this.**
+
 ## Main requests
 
 | Request | Who | Purpose |

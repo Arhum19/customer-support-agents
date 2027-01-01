@@ -1,5 +1,6 @@
 // The customer's chat on the store page.
-import { api, drawMessages, el, icon, messageNode, typingNode } from './common.js';
+import { api, drawMessages, el, icon, messageNode } from './common.js';
+import { startThinking } from './thinking.js';
 
 const $ = (id) => document.getElementById(id);
 const START = ['Where is my order?', 'How do I return something?', 'How long does delivery take?'];
@@ -18,6 +19,7 @@ let conversation = null;
 let waitingFor = null; // the message being sent, shown at once
 let seen = 0;
 let queue = []; // messages written while an earlier one is still being answered
+let thinking = null; // the "Pondering…" bubble of the message being answered
 let turn = 0; // goes up when the chat changes, so a late answer to an old chat is ignored
 const MAX_QUEUE = 5;
 
@@ -31,7 +33,7 @@ function draw() {
   const status = conversation?.status ?? 'ai';
   const messages = [greeting, ...(conversation?.messages ?? [])];
   if (waitingFor && written() <= waitingFor.before) messages.push(waitingFor);
-  const after = waitingFor && status === 'ai' ? [typingNode()] : [];
+  const after = waitingFor && status === 'ai' ? [thinking.node] : [];
   queue.forEach((message, i) => {
     const node = messageNode(message, 'customer');
     node.classList.add('queued');
@@ -68,6 +70,7 @@ function reset() {
   id = conversation = waitingFor = null;
   queue = [];
   turn += 1;
+  thinking?.stop();
   seen = 0;
   remember();
   problem(null);
@@ -113,6 +116,8 @@ async function answerQueue() {
   const mine = turn;
   while (queue.length) {
     waitingFor = { ...queue.shift(), before: written() };
+    thinking = startThinking($('account').selectedOptions[0]?.text.split(' ')[0]);
+    followSteps(thinking);
     draw();
     $('log').scrollTop = $('log').scrollHeight;
     try {
@@ -127,9 +132,23 @@ async function answerQueue() {
       queue = [];
       problem(error);
     }
+    thinking.stop();
     waitingFor = null;
     draw();
     $('log').scrollTop = $('log').scrollHeight;
+  }
+}
+
+/** Ask the backend twice a second which step it is on, until this message has its answer. */
+async function followSteps(mine) {
+  while (thinking === mine && waitingFor) {
+    if (id && token) {
+      try {
+        const { steps } = await api('GET', `/conversations/${id}/progress`, { token });
+        if (mine.show(steps)) $('log').scrollTop = $('log').scrollHeight;
+      } catch { /* only decoration: the answer itself does not depend on it */ }
+    }
+    await new Promise((done) => { setTimeout(done, 400); });
   }
 }
 
