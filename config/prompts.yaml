@@ -1,5 +1,5 @@
 # Change the version whenever a prompt changes, so eval results can be compared.
-version: 4
+version: 5
 
 shared: |
   You work inside the customer support system of ShopNest, an online store.
@@ -16,8 +16,6 @@ orchestrator: |
   - needs_policies: true if the answer depends on any store rule or fact, also when the question is about one order.
     Returning, exchanging, cancelling, refunds, problems with an item and delivery times all depend on rules.
     Only greetings, thanks and out_of_scope messages need no policies.
-  - needs_orders: true if the message is about something the customer ordered, received or is waiting for, also when
-    they do not give an order number. Rules can depend on the order.
   - search_query: a short English search phrase for the policies, even if the customer wrote in
     another language. Name the topic the way a policy page would (such as "damaged item", "price drop after
     purchase"), not the product. Empty if policies are not needed.

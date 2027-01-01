@@ -12,7 +12,7 @@ ShopNest Support is a multi-agent customer support system. AI agents answer from
 | [6](phases/06_agents_and_system_design.md) | AI agents and system design | Yes | With a stand-in | Yes |
 | [7](phases/07_human_handoff.md) | Human handoff | Yes | Yes | Yes |
 | [8](phases/08_ai_security.md) | AI security | Yes | Yes | Yes |
-| [9](phases/09_evals_and_monitoring.md) | Evals and monitoring | Yes | Search | First run done; final run pending |
+| [9](phases/09_evals_and_monitoring.md) | Evals and monitoring | Yes | Search | Yes |
 | [10](phases/10_deployment_and_submission.md) | Deployment and submission | Runs locally | Yes | Yes |
 
 The stand-in is a scripted replacement for Gemini, used by the tests. It proves that the code around the LLM works. It does not prove that Gemini answers well; the evals in phase 9 do that.

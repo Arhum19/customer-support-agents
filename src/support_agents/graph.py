@@ -1,6 +1,6 @@
 r"""The orchestration layer: a LangGraph that decides which agent works next.
 
-check -> plan -> emotion -> [knowledge] -> [orders] -> reply -> review -> send
+check -> plan -> emotion -> [knowledge -> orders] -> reply -> review -> send
    \________\________\___________________________\________\-> handoff (a person takes over)
 """
 import logging
@@ -130,14 +130,15 @@ class SupportGraph:
                 return END
             if state["plan"].needs_policies:
                 return "knowledge_step"
-            return "orders_step" if state["plan"].needs_orders else "reply_step"
+            # Orders are always looked up for store questions. When the LLM could choose, it sometimes forgot,
+            # and then missed facts such as "Final Sale".
+            return "reply_step" if state["plan"].intent in ("small_talk", "out_of_scope") else "orders_step"
 
         g.add_edge(START, "check_step")
         g.add_conditional_edges("check_step", unless_handoff("plan_step"), ["plan_step", END])
         g.add_conditional_edges("plan_step", unless_handoff("emotion_step"), ["emotion_step", END])
         g.add_conditional_edges("emotion_step", after_emotion, ["knowledge_step", "orders_step", "reply_step", END])
-        g.add_conditional_edges("knowledge_step", lambda s: "orders_step" if s["plan"].needs_orders else "reply_step",
-                                ["orders_step", "reply_step"])
+        g.add_edge("knowledge_step", "orders_step")
         g.add_edge("orders_step", "reply_step")
         g.add_conditional_edges("reply_step", unless_handoff("review_step"), ["review_step", END])
         g.add_edge("review_step", END)

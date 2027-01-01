@@ -12,7 +12,6 @@ from .security import as_data
 class Plan(BaseModel):
     intent: Literal["policy_question", "order_question", "complaint", "small_talk", "out_of_scope"]
     needs_policies: bool
-    needs_orders: bool
     search_query: str
     wants_human: bool
     sensitive_topic: Literal["none", "legal", "safety", "fraud", "privacy"]

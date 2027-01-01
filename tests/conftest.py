@@ -15,7 +15,7 @@ class FakeLLM:
     def __init__(self):
         self.calls, self.prompts, self.down = [], [], False
         self.answers = {
-            "orchestrator": Plan(intent="policy_question", needs_policies=True, needs_orders=False,
+            "orchestrator": Plan(intent="policy_question", needs_policies=True,
                                  search_query="return window days", wants_human=False, sensitive_topic="none"),
             "emotion": Emotion(emotion="neutral", anger=1),
             "reply": Draft(can_answer=True, reply="You have 14 days.", used_sources=["returns/return_window", "made/up"]),

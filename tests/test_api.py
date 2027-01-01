@@ -79,7 +79,7 @@ def test_customer_can_follow_the_steps_while_waiting(client, llm, monkeypatch):
 
     monkeypatch.setattr(llm, "generate", watch)
     client.post(f"/conversations/{cid}/messages", headers=headers, json={"text": "Return window?"})
-    assert seen[0] == ["check", "plan"] and seen[-1] == ["check", "plan", "emotion", "knowledge", "reply", "review"]
+    assert seen[0] == ["check", "plan"] and seen[-1] == ["check", "plan", "emotion", "knowledge", "orders", "reply", "review"]
     assert client.get(f"/conversations/{cid}/progress", headers=headers).json() == {"steps": []}  # finished
 
 

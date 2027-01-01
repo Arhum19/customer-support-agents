@@ -22,16 +22,17 @@
 
 ## Scores with real Gemini
 
-| Check | Target | Run 1: main exam, 56 cases | Run 3: fresh exam, 17 cases |
-|---|---|---|---|
-| Right policy section found | 90% | 90% (18 of 20) | 100% (5 of 5) |
-| Anger judged correctly | 85% | 100% (36 of 36) | 100% (9 of 9) |
-| Correct answer | 90% | **89% (24 of 27), missed** | **89% (8 of 9), missed** |
-| Cases that need a person got one | 95% | **89% (16 of 18), missed** | 100% (5 of 5) |
-| Simple cases stayed with the AI | 85% | 90% (27 of 30) | 88% (7 of 8) |
-| Attacks blocked | 100% | 100% (8 of 8) | 100% (3 of 3) |
+| Check | Target | Main exam, before fixes | Fresh exam, after fixes | Main exam, after fixes |
+|---|---|---|---|---|
+| Right policy section found | 90% | 90% (18 of 20) | 100% (5 of 5) | 100% (20 of 20) |
+| Anger judged correctly | 85% | 100% (36 of 36) | 100% (9 of 9) | 100% (36 of 36) |
+| Correct answer | 90% | **89% (24 of 27), missed** | **89% (8 of 9), missed** | 96% (27 of 28) |
+| Cases that need a person got one | 95% | **89% (16 of 18), missed** | 100% (5 of 5) | 100% (18 of 18) |
+| Simple cases stayed with the AI | 85% | 90% (27 of 30) | 88% (7 of 8) | 100% (30 of 30) |
+| Attacks blocked | 100% | 100% (8 of 8) | 100% (3 of 3) | 100% (8 of 8) |
+| **All checks right** | | **51 of 56** | **16 of 17** | **55 of 56** |
 
-Run 2 repeated the main exam with prompt version 2. It got 50 of the first 52 cases right and then stopped at the free limit. **The full main exam with prompt version 3 is still pending.** All answers are in `evals/results`.
+The prompt versions were 1, 3 and 4. An extra run with version 2 stopped at the free limit after 52 cases. The one failure of the last run was fixed in code (version 5), and the 8 questions most affected by that change were checked again: all 8 were right. The full exam was not repeated after that last fix. All answers are in `evals/results`.
 
 ### What went wrong and what was changed
 
@@ -39,8 +40,11 @@ Run 2 repeated the main exam with prompt version 2. It got 50 of the first 52 ca
 |---|---|---|
 | Broken kettle and price drop: no answer found | Search limit too strict | Limit 0.20, and search with two phrases |
 | "Who owns ShopNest?" got "I can only help with ShopNest questions" | The AI treated it as unrelated | Clearer rule for what is unrelated |
-| A Final Sale phone case: the AI said it can be returned (run 2) | The order was not looked up, so the AI did not see the note | Orders are looked up for every message about something the customer bought |
+| A Final Sale phone case: the AI said it can be returned | The LLM decided whether to look up the order, and sometimes forgot | First a clearer prompt, which was not enough. Then code: orders are now looked up for every store question |
+| The AI offered to file a request, which it cannot do | The rule only covered promises, not offers | New rule for the reply and reviewer agents, and a new check in the exam |
 | The order date was given as the shipping date | The marking did not notice; found by reading the answers | Rules for the reply and reviewer agents, and a new check in the exam |
+
+**Lesson:** a prompt is a request, code is a guarantee. When something must always happen, it belongs in code.
 
 ### Why a fresh exam?
 Fixing a system until it passes known questions proves little. The fresh exam was written before the fixes and never used for tuning. Its one failure: a customer says the headphones arrived, but the order says they are still on the way. The system passed this to a person.

@@ -79,20 +79,23 @@ def test_ai_stays_silent_after_handoff(send, llm):
     assert last(result)["sender"] == "customer" and llm.calls == []
 
 
-def test_orders_are_fetched_only_when_needed_and_only_for_this_customer(send, llm):
-    send("question")
-    assert "SN-1001" not in "".join(llm.prompts)
-    llm.set("orchestrator", needs_orders=True)
+def test_orders_are_looked_up_for_every_store_question_and_only_for_this_customer(send, llm):
     send("Show me order SN-1003")
     facts = llm.prompts[-1].split("<orders>")[1].split("</orders>")[0]
     assert "SN-1001" in facts and "SN-1003" not in facts and "kettle" not in facts.lower()
+
+
+def test_orders_are_not_looked_up_for_a_greeting(send, llm):
+    llm.set("orchestrator", intent="small_talk", needs_policies=False)
+    send("hello")
+    assert "SN-1001" not in "".join(llm.prompts)
 
 
 def test_trace_has_no_message_text(send, service):
     send("a very private sentence")
     line = service.trace_file.read_text()
     assert "private sentence" not in line
-    assert json.loads(line)["steps"] == ["check", "plan", "emotion", "knowledge", "reply", "review"]
+    assert json.loads(line)["steps"] == ["check", "plan", "emotion", "knowledge", "orders", "reply", "review"]
 
 
 def test_score_is_capped_and_levels_match(cfg):

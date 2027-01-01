@@ -17,8 +17,6 @@ On every push, GitHub Actions builds the image, runs all tests and checks the se
 
 | Task | Needs |
 |---|---|
-| Final run of the main exam | Free calls of a new day |
-| Implementation and testing report | Final exam scores |
 | Video, 3 to 5 minutes | A working demo |
 | Online hosting (optional) | A hosting account; use paid Gemini or fictional data only |
 

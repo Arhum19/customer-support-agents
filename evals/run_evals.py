@@ -92,6 +92,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--retrieval", action="store_true")
     parser.add_argument("--fresh", action="store_true")
+    parser.add_argument("--only", help="only cases whose id starts with one of these, separated by commas")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--pause", type=float, default=4.5, help="seconds between Gemini calls, for the free per-minute limit")
     args = parser.parse_args()
@@ -127,7 +128,8 @@ def main() -> int:
         folder.mkdir(parents=True, exist_ok=True)
         saved = folder / f"{fingerprint(cases_file, knowledge)}.jsonl"
         done = {r["id"]: r for r in map(json.loads, saved.read_text(encoding="utf-8").splitlines())} if saved.exists() else {}
-        chosen = cases[: args.limit]
+        wanted = tuple((args.only or "").split(","))
+        chosen = [c for c in cases if c["id"].startswith(wanted)][: args.limit]
         for number, case in enumerate(chosen, 1):
             if case["id"] in done:
                 continue
@@ -142,7 +144,7 @@ def main() -> int:
             failed = [name for name, ok in done[case["id"]]["marks"].items() if not ok]
             print(f"{number:>3}/{len(chosen)} {case['id']:<13} {'ok' if not failed else 'FAILED ' + ', '.join(failed)}", flush=True)
         results = [done[c["id"]] for c in chosen]
-        scores, run_name = summarise(results), ("fresh" if args.fresh else "full-system") + (f"-first-{args.limit}" if args.limit else "")
+        scores, run_name = summarise(results), ("fresh" if args.fresh else "full-system") + (f"-first-{args.limit}" if args.limit else "") + ("-part" if args.only else "")
         counts = {name: sum(name in r["marks"] for r in results) for name in scores}
 
     passed = report(scores, counts)
