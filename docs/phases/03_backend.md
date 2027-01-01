@@ -32,8 +32,18 @@ Once a conversation leaves `ai`, the AI never answers in it again.
 
 | Page | Address | Files |
 |---|---|---|
-| Store with the chat window | `/` | `web/index.html`, `web/chat.js` |
-| Support desk | `/admin` | `web/admin.html`, `web/admin.js` |
+| Store with the chat window | `/` | `index.html`, `shop.js`, `chat.js` |
+| Support desk | `/admin` | `admin.html`, `admin.js` |
+
+The files are in `web/`. `style.css` and `common.js` are shared.
+
+### Design
+- **8px grid:** spaces are 4, 8, 16, 24, 32, 48, 64 or 96 pixels, and buttons are 32, 40 or 48 pixels high, so everything lines up.
+- **Sides:** you are always on the right. In the shop that is the customer. On the support desk it is the AI and staff together, because they are one team.
+- **Colour has a meaning:** teal is the store, amber means "watch this", and red means "a person is needed".
+- **Example chat:** the store page plays a short scripted example of a handoff. It is labelled as an example and does not use the AI.
+- **Photos** are saved in the project, so the demo does not depend on other websites. If one cannot load, an icon is shown. Sources and licences are in `web/images/CREDITS.md`.
+- **For everyone:** light and dark mode, phone screens, keyboard use, and no animations for people who switch them off.
 
 Both ask the backend for news every 3 seconds. They use plain HTML, CSS and JavaScript, so there is nothing extra to install or build.
 

@@ -6,6 +6,8 @@ All customers, orders and policies in this project are made up.
 
 New here? Read the [project guide in 10 phases](docs/README.md).
 
+![Support desk](docs/screenshots/05_angry_customer.png)
+
 ![Agent flow](docs/images/agent_flow.png)
 
 ## Run it
@@ -102,6 +104,10 @@ src/support_agents/
   service.py store.py api.py   conversation logic, database, FastAPI
 tests/             pytest tests with a stand-in for Gemini
 ```
+
+## Photos and font
+
+Free-licence sources are listed in [`web/images/CREDITS.md`](web/images/CREDITS.md).
 
 ## AI disclosure
 
